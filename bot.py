@@ -2,7 +2,7 @@ import telebot
 import logging
 from telebot.types import ReplyKeyboardMarkup, KeyboardButton
 from config import TOKEN, LOGS
-from deepseek_LM_GPT import ask_gpt, media_handler
+from deepseek_LM_GPT import ask_gpt
 from database import (create_database, add_message, select_n_last_messages, clean_data_user, set_mode, add_user,
                       get_mode, set_system_promt, check_user, get_system_promt, restart_user)
 
@@ -118,42 +118,6 @@ def handle_text(message):
     except Exception as e:
         logging.error(f"Ошибка в handle_text: {e}")
         bot.send_message(message.from_user.id, "Не получилось ответить. Попробуй написать другое сообщение")
-
-
-@bot.message_handler(content_types=['photo'])
-def handle_photo(message):
-    try:
-        file_id = message.photo[-1].file_id
-        file_info = bot.get_file(file_id)
-
-        downloaded_file = bot.download_file(file_info.file_path)
-
-        with open("image.png", 'wb') as new_file:
-            new_file.write(downloaded_file)
-
-        user_id = message.from_user.id
-        text = media_handler() + (". - Это текст извлеченный из картинки, дополни или убери лишнее самостоятельно и ОТВЕТЬ НА НЕГО")
-        print(text)
-
-        full_user_message = [text, 'user']
-        add_message(user_id=user_id, full_message=full_user_message)
-
-        last_messages = select_n_last_messages(user_id)
-
-        answer_gpt = ask_gpt(user_id, text, last_messages)
-
-        if answer_gpt is None:
-            bot.send_message(user_id, "Не удалось получить ответ от нейросети. Попробуйте позже.")
-            return
-
-        full_gpt_message = [answer_gpt, 'assistant']
-        add_message(user_id=user_id, full_message=full_gpt_message)
-
-        bot.send_message(user_id, answer_gpt, reply_to_message_id=message.id)
-
-    except Exception as e:
-        logging.error(f"Ошибка в handle_photo: {e}")
-        bot.send_message(message.from_user.id, "Не получилось ответить или распознать текст с фото. Попробуй написать другое сообщение")
 
 
 @bot.message_handler(func=lambda: True)

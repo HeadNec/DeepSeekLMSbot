@@ -1,7 +1,6 @@
 import sqlite3
 import logging
-from config import LOGS, DB_FILE, def_SYSTEM_PROMPT, COUNT_LAST_MSG
-import pytesseract
+from config import LOGS, DB_FILE, def_SYSTEM_PROMPT, COUNT_LAST_MSG, add_SYSTEM_PROMPT
 
 logging.basicConfig(filename=LOGS, level=logging.ERROR,
                     format="%(asctime)s FILE: %(filename)s IN: %(funcName)s MESSAGE: %(message)s", filemode="w")
@@ -108,7 +107,7 @@ def add_user(user_id, mode="default"):
 def set_system_promt(user_id, promt):
     try:
         with sqlite3.connect(path_to_db) as conn:
-            promt = promt + ". Отвечай кратко и по делу. Не показывай процесс размышления, просто давай финальный ответ"
+            promt = promt + add_SYSTEM_PROMPT
             cursor = conn.cursor()
             cursor.execute(f'''UPDATE users SET system_promt = ? WHERE user_id = ?''', (promt, user_id,))
             conn.commit()
