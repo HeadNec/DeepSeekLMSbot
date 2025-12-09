@@ -16,7 +16,7 @@ markup1.add(KeyboardButton('/help'))
 
 @bot.message_handler(commands=['start'])
 def start(message):
-    bot.send_message(message.from_user.id, "Привет! Отправь мне фото или текст, и я тебе отвечу!", reply_markup=markup1)
+    bot.send_message(message.from_user.id, "Привет! Отправь текст, и я тебе отвечу!", reply_markup=markup1)
     create_database()
     user_id = message.from_user.id
     if check_user(user_id) == None:
