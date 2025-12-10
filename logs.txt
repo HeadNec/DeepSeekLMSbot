@@ -1,2 +1,0 @@
-2025-12-10 10:01:58,274 FILE: __init__.py IN: infinity_polling MESSAGE: Infinity polling: polling exited
-2025-12-10 10:01:58,274 FILE: __init__.py IN: infinity_polling MESSAGE: Break infinity polling

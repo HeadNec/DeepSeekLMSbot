@@ -24,7 +24,7 @@ def start(message):
     if check_user(user_id, "messages") == None:
         give_start_prompt(user_id)
     bot.send_message(message.from_user.id, ("Настройка прошла успешно! Для начала общения"
-                                            "можешь отрправить сообщение"), reply_markup=markup1)
+                                            "можешь отправить сообщение"), reply_markup=markup1)
 
 
 @bot.message_handler(commands=['help'])
