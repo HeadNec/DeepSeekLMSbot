@@ -29,6 +29,7 @@ def start(message):
 
 @bot.message_handler(commands=['help'])
 def help(message):
+    user_id = message.from_user.id
     markup = ReplyKeyboardMarkup(resize_keyboard=True)
     button1 = KeyboardButton("/set_mode")
     button2 = KeyboardButton("/clear")
@@ -41,6 +42,10 @@ def help(message):
                                             "\n/restart - cбрасывает настройки"
                                             f"\n\nВаш текущий мод - {get_mode(message.from_user.id)}"
                                             f"\nВаш текущий системный промт - {get_system_promt(message.from_user.id)}", reply_markup=markup)
+    if check_user(user_id, "users") == None:
+        add_user(user_id)
+    if check_user(user_id, "messages") == None:
+        give_start_prompt(user_id)
 
 
 @bot.message_handler(commands=['set_mode'], content_types=["text"])
@@ -67,7 +72,18 @@ def change_mod(message):
 @bot.message_handler(commands=['clear'])
 def clear(message):
     user_id = message.from_user.id
+    msg = bot.send_message(user_id, f"Подождите")
     clean_data_user(user_id)
+    if check_user(user_id, "users") == None:
+        add_user(user_id)
+    if check_user(user_id, "messages") == None:
+        give_start_prompt(user_id)
+
+    try:
+        bot.delete_message(user_id, msg.message_id)
+    except:
+        pass
+
     bot.send_message(user_id, "База данных отчищена", reply_markup=markup1)
 
 
