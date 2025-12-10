@@ -1,10 +1,10 @@
 import telebot
 import logging
 from telebot.types import ReplyKeyboardMarkup, KeyboardButton
-from config import TOKEN, LOGS
-from deepseek_LM_GPT import ask_gpt
+from config import TOKEN, LOGS, add_PROMT
+from deepseek_ask import gpt_ask
 from database import (create_database, add_message, select_n_last_messages, clean_data_user, set_mode, add_user,
-                      get_mode, set_system_promt, check_user, get_system_promt, restart_user)
+                      get_mode, set_system_promt, check_user, get_system_promt, restart_user, give_start_prompt)
 
 logging.basicConfig(filename=LOGS, level=logging.ERROR, format="%(asctime)s FILE: %(filename)s IN: %(funcName)s MESSAGE: %(message)s", filemode="w")
 bot = telebot.TeleBot(TOKEN)
@@ -16,11 +16,15 @@ markup1.add(KeyboardButton('/help'))
 
 @bot.message_handler(commands=['start'])
 def start(message):
-    bot.send_message(message.from_user.id, "Привет! Отправь текст, и я тебе отвечу!", reply_markup=markup1)
+    bot.send_message(message.from_user.id, "Привет! Настраиваюсь на работу", reply_markup=markup1)
     create_database()
     user_id = message.from_user.id
-    if check_user(user_id) == None:
+    if check_user(user_id, "users") == None:
         add_user(user_id)
+    if check_user(user_id, "messages") == None:
+        give_start_prompt(user_id)
+    bot.send_message(message.from_user.id, ("Настройка прошла успешно! Для начала общения"
+                                            "можешь отрправить сообщение"), reply_markup=markup1)
 
 
 @bot.message_handler(commands=['help'])
@@ -82,9 +86,19 @@ def system_promt(message):
 @bot.message_handler(commands=['restart'])
 def restart(message):
     user_id = message.from_user.id
+    msg = bot.send_message(user_id, f"Подождите")
     restart_user(user_id)
-    add_user(user_id)
-    bot.send_message(user_id, f"Ваши настройки сброшены", reply_markup=markup1)
+    if check_user(user_id, "users") == None:
+        add_user(user_id)
+    if check_user(user_id, "messages") == None:
+        give_start_prompt(user_id)
+
+    try:
+        bot.delete_message(user_id, msg.message_id)
+    except:
+        pass
+
+    bot.send_message(user_id,"Ваши настройки сброшены",reply_markup=markup1)
 
 
 @bot.message_handler(commands=['debug'])
@@ -98,14 +112,15 @@ def handle_text(message):
     try:
         user_id = message.from_user.id
 
-        full_user_message = [message.text, 'user']
+        full_user_message = [message.text + add_PROMT, 'user']
         add_message(user_id=user_id, full_message=full_user_message)
 
         last_messages = select_n_last_messages(user_id)
 
-        answer_gpt = ask_gpt(user_id, message.text, last_messages)
+        answer_gpt = gpt_ask(user_id, last_messages)
 
         if answer_gpt is None:
+
             bot.send_message(user_id, "Не удалось получить ответ от нейросети. Попробуйте позже.")
             return
 

@@ -1,6 +1,4 @@
-from telebot.apihelper import MAX_RETRIES
-
-TOKEN = "6453845523:AAFhvRmJwoXwJpOgCZ3V8DDEPUwpkvDTCa4"
+TOKEN = ""
 URL ="http://localhost:1234/v1"
 
 COUNT_LAST_MSG = 8
@@ -11,17 +9,27 @@ DB_FILE = "database.db"
 DB_message_FILE= 'messages.db'
 DB_users_FILE = 'users.db'
 
-def_SYSTEM_PROMPT = ("Ты полезный AI ассистент. Отвечай кратко и по делу. Не показывай процесс размышления, просто давай финальный ответ.\f"
-                    "\f Размышления всегда обособляй знаками </think> ")
+def_SYSTEM_PROMPT = "Ты полезный AI ассистент. Отвечай кратко и по делу.\f"
 
-add_SYSTEM_PROMPT = (". Отвечай кратко и по делу. Не показывай процесс размышления, просто давай финальный ответ\f"
-                     "\f Размышления всегда обособляй знаками </think> ")
+add_PROMT = '''\nВсе, что до этой строчки вопрос, на который ты ОБЯЗАТЕЛЬНО ДОЛЖЕН ДАТЬ ОТВЕТ, все что ниже это инструкция к оформлению
+
+Отвечай только на русском языке. В твоих ответах не используй символы < и >, заменяй их на обычные кавычки (“”).
+
+Постарайся ответить максимально быстро, и не говориЮ что тебе понятны мои инструкции, просто им следуй
+
+В конце каждого ответа выделяй финальный вывод. Для этого:
+
+Заключительная мысль должна быть отделена от размышлений и рассуждений другими символами
+
+Это упростит мой ответы, сделав их более структурированными.'''
+
+add_SYSTEM_PROMPT = ". Отвечай кратко и по делу.\f"
+
 
 MAX_RETRIES = 3
 
 PRESETS = {
     "default": {
-        "max_tokens": 512,
         "temperature": 0.7,
         "top_p": 0.9,
     },
@@ -30,27 +38,23 @@ PRESETS = {
         "top_p": 0.95,
         "frequency_penalty": 0.1,
         "presence_penalty": 0.1,
-        "max_tokens": 512,
     },
     "balanced": {
         "temperature": 0.7,
         "top_p": 0.9,
         "frequency_penalty": 0.0,
         "presence_penalty": 0.0,
-        "max_tokens": 1024,
     },
     "precise": {
         "temperature": 0.3,
         "top_p": 0.5,
         "frequency_penalty": 0.0,
         "presence_penalty": 0.0,
-        "max_tokens": 1024,
     },
     "code": {
         "temperature": 0.2,
         "top_p": 0.95,
         "frequency_penalty": 0.0,
         "presence_penalty": 0.0,
-        "max_tokens": 1024,
     }
 }

@@ -1,6 +1,6 @@
 import sqlite3
 import logging
-from config import LOGS, DB_FILE, def_SYSTEM_PROMPT, COUNT_LAST_MSG, add_SYSTEM_PROMPT
+from config import LOGS, DB_FILE, def_SYSTEM_PROMPT, COUNT_LAST_MSG, add_SYSTEM_PROMPT, add_PROMT
 
 logging.basicConfig(filename=LOGS, level=logging.ERROR,
                     format="%(asctime)s FILE: %(filename)s IN: %(funcName)s MESSAGE: %(message)s", filemode="w")
@@ -131,14 +131,21 @@ def get_system_promt(user_id):
         return 0
 
 
-def check_user(user_id):
+def check_user(user_id, bd):
     try:
         with sqlite3.connect(path_to_db) as conn:
             cursor = conn.cursor()
-            cursor.execute(f'''SELECT id FROM users WHERE user_id = ?''', (user_id,))
-            data = cursor.fetchone()
-            logging.info(f"DATABASE: проверка наличия {user_id} в бд")
-            return data
+            if bd == "users":
+                cursor.execute(f'''SELECT id FROM users WHERE user_id = ?''', (user_id,))
+                data = cursor.fetchone()
+                logging.info(f"DATABASE: проверка наличия {user_id} в бд {bd}")
+                return data
+
+            if bd == "messages":
+                cursor.execute(f'''SELECT id FROM messages WHERE user_id = ?''', (user_id,))
+                data = cursor.fetchone()
+                logging.info(f"DATABASE: проверка наличия {user_id} в бд {bd}")
+                return data
     except Exception as e:
         logging.error(e)
         return None
@@ -173,3 +180,28 @@ def select_n_last_messages(user_id, n_last_messages=COUNT_LAST_MSG):
     except Exception as e:
         logging.error(e)
         return messages
+
+
+def give_start_prompt(user_id):
+    from deepseek_ask import gpt_ask
+    try:
+        with sqlite3.connect(path_to_db) as conn:
+            cursor = conn.cursor()
+            role = 'user'
+            message = "Настройся на работу, и выполняй указания ниже" + add_PROMT
+            cursor.execute('''
+                    INSERT INTO messages (user_id, message, role) 
+                    VALUES (?, ?, ?)''',
+                           (user_id, message, role)
+                           )
+            conn.commit()
+
+            last_messages = select_n_last_messages(user_id)
+            answer_gpt = gpt_ask(user_id, last_messages)
+            full_gpt_message = [answer_gpt, 'assistant']
+            add_message(user_id=user_id, full_message=full_gpt_message)
+
+            logging.info(f"DATABASE: Нейросети даны указания")
+    except Exception as e:
+        logging.error(e)
+        return None
