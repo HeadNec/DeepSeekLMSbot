@@ -1,4 +1,4 @@
-TOKEN = "6453845523:AAFhvRmJwoXwJpOgCZ3V8DDEPUwpkvDTCa4"
+TOKEN = ""
 URL = "http://localhost:1234/v1/"
 
 COUNT_LAST_MSG = 8
