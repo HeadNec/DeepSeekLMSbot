@@ -24,7 +24,6 @@ def create_database():
                 CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY,
                 user_id INTEGER,
-                mode TEXT,
                 system_promt TEXT)
             ''')
             conn.commit()
@@ -58,33 +57,6 @@ def clean_data_user(user_id):
             cursor.execute(f'''DELETE FROM messages WHERE user_id = ?''', (user_id,))
             conn.commit()
             logging.info(f"DATABASE: информация о сообщениях {user_id} отчищена")
-    except Exception as e:
-        logging.error(e)
-        return 0
-
-
-def set_mode(user_id, mode):
-    try:
-        with sqlite3.connect(path_to_db) as conn:
-            cursor = conn.cursor()
-            cursor.execute(f'''UPDATE users SET mode = ? WHERE user_id = ?''', (mode, user_id,))
-            conn.commit()
-            logging.info(f"DATABASE: UPDATE users "
-                         f"VALUES ({user_id}, {mode}")
-    except Exception as e:
-        logging.error(e)
-        return 0
-
-
-
-def get_mode(user_id):
-    try:
-        with sqlite3.connect(path_to_db) as conn:
-            cursor = conn.cursor()
-            cursor.execute(f'''SELECT mode FROM users WHERE user_id = ?''', (user_id,))
-            data = cursor.fetchone()
-            logging.info(f"DATABASE: Из user у {user_id} полученно {data[0]} ")
-            return data[0]
     except Exception as e:
         logging.error(e)
         return 0
